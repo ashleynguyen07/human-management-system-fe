@@ -1,0 +1,186 @@
+@page
+@model HRMS_FE.Pages.Departments.EditModel
+@{
+    ViewData["Title"] = "Edit Department";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Edit Department</h1>
+        <a href="/Departments/Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div id="loadingSpinner" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div id="editFormContainer" style="display: none;">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="editDepartmentForm">
+                            <input type="hidden" id="departmentId">
+
+                            <div class="mb-3">
+                                <label for="code" class="form-label">Code</label>
+                                <input type="text" class="form-control" id="code" readonly disabled>
+                                <div class="form-text">Code cannot be changed</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" maxlength="100" required>
+                                <div class="invalid-feedback">
+                                    Please provide a department name (max 100 characters).
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3" maxlength="255"></textarea>
+                                <div class="form-text">Max 255 characters</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="isActive" class="form-label">Status</label>
+                                <select class="form-select" id="isActive" name="isActive">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="bi bi-save"></i> Update Department
+                                </button>
+                                <a href="/Departments/Index" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">Current Information</h5>
+                        <hr>
+                        <div class="mb-2">
+                            <small class="text-muted">Head of Department:</small><br>
+                            <strong id="currentHead"></strong>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Employee Count:</small><br>
+                            <strong id="currentEmployeeCount"></strong>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Created:</small><br>
+                            <strong id="currentCreatedAt"></strong>
+                        </div>
+                        <hr>
+                        <a id="setLeadLink" href="#" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-person-badge"></i> Change Head
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const departmentId = urlParams.get('id');
+
+            if (departmentId) {
+                loadDepartmentDetails(departmentId);
+            } else {
+                alert('Department ID is missing!');
+                window.location.href = '/Departments/Index';
+            }
+
+            $('#editDepartmentForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                if (!this.checkValidity()) {
+                    e.stopPropagation();
+                    $(this).addClass('was-validated');
+                    return;
+                }
+
+                updateDepartment();
+            });
+        });
+
+        function loadDepartmentDetails(id) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + id,
+                type: 'GET',
+                success: function(dept) {
+                    populateForm(dept);
+                    $('#loadingSpinner').hide();
+                    $('#editFormContainer').show();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading department details:', error);
+                    alert('Error loading department details. Redirecting to list...');
+                    window.location.href = '/Departments/Index';
+                }
+            });
+        }
+
+        function populateForm(dept) {
+            $('#departmentId').val(dept.id);
+            $('#code').val(dept.code || '');
+            $('#name').val(dept.name || '');
+            $('#description').val(dept.description || '');
+            $('#isActive').val(dept.isActive ? 'true' : 'false');
+
+            // Populate info panel
+            $('#currentHead').text(dept.headOfDepartmentName || 'Not assigned');
+            $('#currentEmployeeCount').text(dept.employeeCount || 0);
+            $('#currentCreatedAt').text(dept.createdAt ? new Date(dept.createdAt).toLocaleString() : '-');
+            $('#setLeadLink').attr('href', '/Departments/SetLead?id=' + dept.id);
+        }
+
+        function updateDepartment() {
+            const departmentId = $('#departmentId').val();
+            
+            const departmentData = {
+                name: $('#name').val(),
+                description: $('#description').val() || null,
+                isActive: $('#isActive').val() === 'true'
+            };
+
+            $('#submitBtn').prop('disabled', true).html('<i class="spinner-border spinner-border-sm"></i> Updating...');
+
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + departmentId,
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(departmentData),
+                success: function(response) {
+                    alert('Department updated successfully!');
+                    window.location.href = '/Departments/Details?id=' + departmentId;
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error updating department:', error);
+                    let errorMessage = 'Error updating department. Please try again.';
+                    
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        errorMessage = Object.values(xhr.responseJSON.errors).flat().join('\n');
+                    }
+                    
+                    alert(errorMessage);
+                    $('#submitBtn').prop('disabled', false).html('<i class="bi bi-save"></i> Update Department');
+                }
+            });
+        }
+    </script>
+}
+

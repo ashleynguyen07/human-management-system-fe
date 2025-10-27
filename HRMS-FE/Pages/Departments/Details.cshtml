@@ -1,0 +1,171 @@
+@page
+@model HRMS_FE.Pages.Departments.DetailsModel
+@{
+    ViewData["Title"] = "Department Details";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Department Details</h1>
+        <a href="/Departments/Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div id="loadingSpinner" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div id="departmentDetails" style="display: none;">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">General Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Code:</strong></div>
+                            <div class="col-md-8" id="deptCode"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Name:</strong></div>
+                            <div class="col-md-8" id="deptName"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Description:</strong></div>
+                            <div class="col-md-8" id="deptDescription"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Head of Department:</strong></div>
+                            <div class="col-md-8" id="deptHead"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Employee Count:</strong></div>
+                            <div class="col-md-8" id="deptEmployeeCount"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Status:</strong></div>
+                            <div class="col-md-8" id="deptStatus"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Created At:</strong></div>
+                            <div class="col-md-8" id="deptCreatedAt"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Updated At:</strong></div>
+                            <div class="col-md-8" id="deptUpdatedAt"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a id="editBtn" href="#" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <a id="setLeadBtn" href="#" class="btn btn-secondary">
+                        <i class="bi bi-person-badge"></i> Set Lead
+                    </a>
+                    <button id="deleteBtn" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a id="viewEmployeesBtn" href="#" class="btn btn-outline-primary">
+                                <i class="bi bi-people"></i> View Employees
+                            </a>
+                            <a href="/Departments/Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const departmentId = urlParams.get('id');
+
+            if (departmentId) {
+                loadDepartmentDetails(departmentId);
+            } else {
+                alert('Department ID is missing!');
+                window.location.href = '/Departments/Index';
+            }
+        });
+
+        function loadDepartmentDetails(id) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + id,
+                type: 'GET',
+                success: function(dept) {
+                    renderDepartmentDetails(dept);
+                    $('#loadingSpinner').hide();
+                    $('#departmentDetails').show();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading department details:', error);
+                    alert('Error loading department details. Redirecting to list...');
+                    window.location.href = '/Departments/Index';
+                }
+            });
+        }
+
+        function renderDepartmentDetails(dept) {
+            $('#deptCode').text(dept.code || '-');
+            $('#deptName').text(dept.name || '-');
+            $('#deptDescription').text(dept.description || '-');
+            $('#deptHead').text(dept.headOfDepartmentName || 'Not assigned');
+            $('#deptEmployeeCount').text(dept.employeeCount || 0);
+            
+            const statusBadge = dept.isActive 
+                ? '<span class="badge bg-success">Active</span>' 
+                : '<span class="badge bg-secondary">Inactive</span>';
+            $('#deptStatus').html(statusBadge);
+
+            $('#deptCreatedAt').text(dept.createdAt ? new Date(dept.createdAt).toLocaleString() : '-');
+            $('#deptUpdatedAt').text(dept.updatedAt ? new Date(dept.updatedAt).toLocaleString() : '-');
+
+            // Update action buttons
+            $('#editBtn').attr('href', '/Departments/Edit?id=' + dept.id);
+            $('#setLeadBtn').attr('href', '/Departments/SetLead?id=' + dept.id);
+            $('#viewEmployeesBtn').attr('href', '/Employees/Index?departmentId=' + dept.id);
+
+            // Delete button handler
+            $('#deleteBtn').off('click').on('click', function() {
+                deleteDepartment(dept.id);
+            });
+        }
+
+        function deleteDepartment(id) {
+            if (confirm('Are you sure you want to delete this department?')) {
+                $.ajax({
+                    url: '@Model.ApiBaseUrl/api/Department/' + id,
+                    type: 'DELETE',
+                    success: function() {
+                        alert('Department deleted successfully!');
+                        window.location.href = '/Departments/Index';
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error deleting department:', error);
+                        alert('Error deleting department. Please try again.');
+                    }
+                });
+            }
+        }
+    </script>
+}
+

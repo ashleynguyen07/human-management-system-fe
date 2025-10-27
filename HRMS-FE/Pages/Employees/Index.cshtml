@@ -1,0 +1,202 @@
+@page
+@model HRMS_FE.Pages.Employees.IndexModel
+@{
+    ViewData["Title"] = "Employee List";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Employee Management</h1>
+        <div>
+            <a href="/Departments/Index" class="btn btn-outline-secondary">
+                <i class="bi bi-building"></i> Departments
+            </a>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="departmentFilter" class="form-label">Filter by Department</label>
+                    <select class="form-select" id="departmentFilter">
+                        <option value="">All Departments</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="statusFilter" class="form-label">Filter by Status</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchInput" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by name or email...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="employeesTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Department</th>
+                            <th>Manager</th>
+                            <th>Hire Date</th>
+                            <th>Salary</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let allEmployees = [];
+        let filteredEmployees = [];
+
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const departmentId = urlParams.get('departmentId');
+
+            loadDepartments();
+            loadEmployees(departmentId);
+
+            $('#departmentFilter').on('change', filterEmployees);
+            $('#statusFilter').on('change', filterEmployees);
+            $('#searchInput').on('keyup', filterEmployees);
+        });
+
+        function loadDepartments() {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department',
+                type: 'GET',
+                success: function(departments) {
+                    const select = $('#departmentFilter');
+                    departments.forEach(dept => {
+                        select.append(`<option value="${dept.id}">${dept.name}</option>`);
+                    });
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const departmentId = urlParams.get('departmentId');
+                    if (departmentId) {
+                        select.val(departmentId);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading departments:', error);
+                }
+            });
+        }
+
+        function loadEmployees(departmentId) {
+            let url = '@Model.ApiBaseUrl/api/Employee';
+            
+            if (departmentId) {
+                url = '@Model.ApiBaseUrl/api/Employee/department/' + departmentId;
+            }
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                success: function(data) {
+                    allEmployees = data;
+                    filteredEmployees = data;
+                    renderEmployees(data);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading employees:', error);
+                    $('#employeeTableBody').html(
+                        '<tr><td colspan="9" class="text-center text-danger">Error loading employees. Please try again.</td></tr>'
+                    );
+                }
+            });
+        }
+
+        function filterEmployees() {
+            const departmentFilter = $('#departmentFilter').val();
+            const statusFilter = $('#statusFilter').val();
+            const searchText = $('#searchInput').val().toLowerCase();
+
+            filteredEmployees = allEmployees.filter(emp => {
+                let matches = true;
+
+                if (departmentFilter && emp.departmentId != departmentFilter) {
+                    matches = false;
+                }
+
+                if (statusFilter !== '' && emp.isActive.toString() !== statusFilter) {
+                    matches = false;
+                }
+
+                if (searchText) {
+                    const fullName = `${emp.firstName} ${emp.lastName}`.toLowerCase();
+                    const email = (emp.email || '').toLowerCase();
+                    if (!fullName.includes(searchText) && !email.includes(searchText)) {
+                        matches = false;
+                    }
+                }
+
+                return matches;
+            });
+
+            renderEmployees(filteredEmployees);
+        }
+
+        function renderEmployees(employees) {
+            const tbody = $('#employeeTableBody');
+            tbody.empty();
+
+            if (employees.length === 0) {
+                tbody.append('<tr><td colspan="9" class="text-center">No employees found.</td></tr>');
+                return;
+            }
+
+            employees.forEach(emp => {
+                const statusBadge = emp.isActive 
+                    ? '<span class="badge bg-success">Active</span>' 
+                    : '<span class="badge bg-secondary">Inactive</span>';
+
+                const hireDate = emp.hireDate ? new Date(emp.hireDate).toLocaleDateString() : '-';
+                const salary = emp.salary ? '$' + emp.salary.toLocaleString() : '-';
+
+                const row = `
+                    <tr>
+                        <td>${emp.id}</td>
+                        <td><strong>${emp.firstName} ${emp.lastName}</strong></td>
+                        <td>${emp.email || '-'}</td>
+                        <td>${emp.phoneNumber || '-'}</td>
+                        <td>${emp.departmentName || 'Not assigned'}</td>
+                        <td>${emp.managerName || '-'}</td>
+                        <td>${hireDate}</td>
+                        <td>${salary}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+        }
+    </script>
+}
+

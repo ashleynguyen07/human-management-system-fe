@@ -1,0 +1,150 @@
+@page
+@model HRMS_FE.Pages.Departments.CreateModel
+@{
+    ViewData["Title"] = "Create Department";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Create New Department</h1>
+        <a href="/Departments/Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form id="createDepartmentForm">
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="code" name="code" maxlength="20" required>
+                            <div class="invalid-feedback">
+                                Please provide a department code (max 20 characters).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" maxlength="100" required>
+                            <div class="invalid-feedback">
+                                Please provide a department name (max 100 characters).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" maxlength="255"></textarea>
+                            <div class="form-text">Max 255 characters</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="headOfDepartmentId" class="form-label">Head of Department</label>
+                            <select class="form-select" id="headOfDepartmentId" name="headOfDepartmentId">
+                                <option value="">-- Select Head of Department --</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-save"></i> Create Department
+                            </button>
+                            <a href="/Departments/Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Information</h5>
+                    <p class="card-text">
+                        <small>
+                            <i class="bi bi-info-circle"></i> Fields marked with <span class="text-danger">*</span> are required.
+                        </small>
+                    </p>
+                    <hr>
+                    <ul class="small">
+                        <li>Code: Unique identifier for the department</li>
+                        <li>Name: Full name of the department</li>
+                        <li>Description: Optional description</li>
+                        <li>Head: Optional department head assignment</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadEmployees();
+
+            $('#createDepartmentForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                if (!this.checkValidity()) {
+                    e.stopPropagation();
+                    $(this).addClass('was-validated');
+                    return;
+                }
+
+                createDepartment();
+            });
+        });
+
+        function loadEmployees() {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Employee',
+                type: 'GET',
+                success: function(employees) {
+                    const select = $('#headOfDepartmentId');
+                    employees.forEach(emp => {
+                        select.append(`<option value="${emp.id}">${emp.firstName} ${emp.lastName}</option>`);
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading employees:', error);
+                }
+            });
+        }
+
+        function createDepartment() {
+            const headId = $('#headOfDepartmentId').val();
+            
+            const departmentData = {
+                code: $('#code').val(),
+                name: $('#name').val(),
+                description: $('#description').val() || null,
+                headOfDepartmentId: headId ? parseInt(headId) : null
+            };
+
+            $('#submitBtn').prop('disabled', true).html('<i class="spinner-border spinner-border-sm"></i> Creating...');
+
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(departmentData),
+                success: function(response) {
+                    alert('Department created successfully!');
+                    window.location.href = '/Departments/Index';
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error creating department:', error);
+                    let errorMessage = 'Error creating department. Please try again.';
+                    
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        errorMessage = Object.values(xhr.responseJSON.errors).flat().join('\n');
+                    }
+                    
+                    alert(errorMessage);
+                    $('#submitBtn').prop('disabled', false).html('<i class="bi bi-save"></i> Create Department');
+                }
+            });
+        }
+    </script>
+}
+

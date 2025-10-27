@@ -1,0 +1,275 @@
+@page
+@model HRMS_FE.Pages.Departments.SetLeadModel
+@{
+    ViewData["Title"] = "Set Department Lead";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Set Department Lead</h1>
+        <a href="/Departments/Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div id="loadingSpinner" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div id="setLeadContainer" style="display: none;">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Department Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Code:</strong></div>
+                            <div class="col-md-8" id="deptCode"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Name:</strong></div>
+                            <div class="col-md-8" id="deptName"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4"><strong>Current Head:</strong></div>
+                            <div class="col-md-8" id="currentHead"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Select New Head of Department</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="setLeadForm">
+                            <input type="hidden" id="departmentId">
+
+                            <div class="mb-3">
+                                <label for="headOfDepartmentId" class="form-label">Employee <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-lg" id="headOfDepartmentId" name="headOfDepartmentId" required>
+                                    <option value="">-- Select Employee --</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select an employee.
+                                </div>
+                                <div class="form-text">Select an employee to be the head of this department</div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> <strong>Note:</strong> Only active employees are shown in the list.
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success" id="submitBtn">
+                                    <i class="bi bi-person-badge"></i> Set as Department Lead
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="removeLeadBtn">
+                                    <i class="bi bi-person-x"></i> Remove Current Lead
+                                </button>
+                                <a href="/Departments/Index" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Department Employees</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="employeeList" class="list-group">
+                            <p class="text-muted">Loading employees...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentDepartment = null;
+
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const departmentId = urlParams.get('id');
+
+            if (departmentId) {
+                loadDepartmentDetails(departmentId);
+                loadAllEmployees(departmentId);
+                loadDepartmentEmployees(departmentId);
+            } else {
+                alert('Department ID is missing!');
+                window.location.href = '/Departments/Index';
+            }
+
+            $('#setLeadForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                if (!this.checkValidity()) {
+                    e.stopPropagation();
+                    $(this).addClass('was-validated');
+                    return;
+                }
+
+                setDepartmentLead();
+            });
+
+            $('#removeLeadBtn').on('click', function() {
+                removeDepartmentLead();
+            });
+        });
+
+        function loadDepartmentDetails(id) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + id,
+                type: 'GET',
+                success: function(dept) {
+                    currentDepartment = dept;
+                    $('#departmentId').val(dept.id);
+                    $('#deptCode').text(dept.code || '-');
+                    $('#deptName').text(dept.name || '-');
+                    $('#currentHead').html(dept.headOfDepartmentName 
+                        ? '<span class="badge bg-success">' + dept.headOfDepartmentName + '</span>' 
+                        : '<span class="badge bg-secondary">Not assigned</span>');
+                    
+                    $('#removeLeadBtn').prop('disabled', !dept.headOfDepartmentId);
+                    
+                    $('#loadingSpinner').hide();
+                    $('#setLeadContainer').show();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading department details:', error);
+                    alert('Error loading department details. Redirecting to list...');
+                    window.location.href = '/Departments/Index';
+                }
+            });
+        }
+
+        function loadAllEmployees(departmentId) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Employee',
+                type: 'GET',
+                success: function(employees) {
+                    const select = $('#headOfDepartmentId');
+                    const activeEmployees = employees.filter(emp => emp.isActive);
+                    
+                    activeEmployees.forEach(emp => {
+                        select.append(`<option value="${emp.id}">${emp.firstName} ${emp.lastName} (${emp.email})</option>`);
+                    });
+
+                    if (currentDepartment && currentDepartment.headOfDepartmentId) {
+                        select.val(currentDepartment.headOfDepartmentId);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading employees:', error);
+                }
+            });
+        }
+
+        function loadDepartmentEmployees(departmentId) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Employee/department/' + departmentId,
+                type: 'GET',
+                success: function(employees) {
+                    renderEmployeeList(employees);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading department employees:', error);
+                    $('#employeeList').html('<p class="text-muted">Error loading employees</p>');
+                }
+            });
+        }
+
+        function renderEmployeeList(employees) {
+            const listContainer = $('#employeeList');
+            listContainer.empty();
+
+            if (employees.length === 0) {
+                listContainer.html('<p class="text-muted">No employees in this department</p>');
+                return;
+            }
+
+            employees.forEach(emp => {
+                const isHead = currentDepartment && emp.id === currentDepartment.headOfDepartmentId;
+                const badge = isHead ? ' <span class="badge bg-primary">Head</span>' : '';
+                
+                listContainer.append(`
+                    <div class="list-group-item">
+                        <strong>${emp.firstName} ${emp.lastName}</strong>${badge}<br>
+                        <small class="text-muted">${emp.email}</small>
+                    </div>
+                `);
+            });
+        }
+
+        function setDepartmentLead() {
+            const departmentId = $('#departmentId').val();
+            const headId = $('#headOfDepartmentId').val();
+
+            const data = {
+                headOfDepartmentId: parseInt(headId)
+            };
+
+            $('#submitBtn').prop('disabled', true).html('<i class="spinner-border spinner-border-sm"></i> Setting...');
+
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + departmentId + '/lead',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    alert('Department lead set successfully!');
+                    window.location.href = '/Departments/Details?id=' + departmentId;
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error setting department lead:', error);
+                    let errorMessage = 'Error setting department lead. Please try again.';
+                    
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        errorMessage = Object.values(xhr.responseJSON.errors).flat().join('\n');
+                    }
+                    
+                    alert(errorMessage);
+                    $('#submitBtn').prop('disabled', false).html('<i class="bi bi-person-badge"></i> Set as Department Lead');
+                }
+            });
+        }
+
+        function removeDepartmentLead() {
+            if (!confirm('Are you sure you want to remove the current department lead?')) {
+                return;
+            }
+
+            const departmentId = $('#departmentId').val();
+            
+            // Set headOfDepartmentId to 0 or null to remove
+            const data = {
+                headOfDepartmentId: 0
+            };
+
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/Department/' + departmentId + '/lead',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    alert('Department lead removed successfully!');
+                    window.location.href = '/Departments/Details?id=' + departmentId;
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error removing department lead:', error);
+                    alert('Error removing department lead. Please try again.');
+                }
+            });
+        }
+    </script>
+}
+

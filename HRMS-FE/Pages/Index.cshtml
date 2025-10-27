@@ -1,0 +1,67 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-3 fw-bold">
+        <i class="bi bi-briefcase-fill text-primary"></i> Human Resource Management System
+    </h1>
+    <p class="lead">Manage your departments and employees efficiently</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-5">
+                <div class="mb-3">
+                    <i class="bi bi-building display-1 text-primary"></i>
+                </div>
+                <h2 class="card-title">Departments</h2>
+                <p class="card-text">Manage organizational departments, assign department heads, and track employee distribution.</p>
+                <a href="/Departments/Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-right-circle"></i> Manage Departments
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-5">
+                <div class="mb-3">
+                    <i class="bi bi-people display-1 text-success"></i>
+                </div>
+                <h2 class="card-title">Employees</h2>
+                <p class="card-text">View and manage employee information, filter by department, and track employee status.</p>
+                <a href="/Employees/Index" class="btn btn-success btn-lg">
+                    <i class="bi bi-arrow-right-circle"></i> View Employees
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-info-circle"></i> Quick Guide</h5>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-1-circle text-primary"></i> View Departments</h6>
+                        <p class="small">Browse all departments, see employee counts, and department heads.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-2-circle text-primary"></i> Manage Departments</h6>
+                        <p class="small">Create new departments, update details, and assign department leads.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-3-circle text-primary"></i> View Employees</h6>
+                        <p class="small">Filter employees by department, search by name or email, and view details.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
