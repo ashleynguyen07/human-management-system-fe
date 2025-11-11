@@ -31,3 +31,37 @@ C:\Users\ttrrang\Pictures\AnyDesk\human-management-system-fe\HRMS-FE\HRMS-FE\obj
 C:\Users\ttrrang\Pictures\AnyDesk\human-management-system-fe\HRMS-FE\HRMS-FE\obj\Debug\net8.0\HRMS-FE.pdb
 C:\Users\ttrrang\Pictures\AnyDesk\human-management-system-fe\HRMS-FE\HRMS-FE\obj\Debug\net8.0\HRMS-FE.genruntimeconfig.cache
 C:\Users\ttrrang\Pictures\AnyDesk\human-management-system-fe\HRMS-FE\HRMS-FE\obj\Debug\net8.0\ref\HRMS-FE.dll
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\appsettings.Development.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\appsettings.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.staticwebassets.runtime.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.staticwebassets.endpoints.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.exe
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.deps.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.runtimeconfig.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.dll
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\bin\Debug\net8.0\HRMS-FE.pdb
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\rpswa.dswa.cache.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.GeneratedMSBuildEditorConfig.editorconfig
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.AssemblyInfoInputs.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.AssemblyInfo.cs
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.csproj.CoreCompileInputs.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.MvcApplicationPartsAssemblyInfo.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.RazorAssemblyInfo.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.RazorAssemblyInfo.cs
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.sourcelink.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\rjimswa.dswa.cache.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\scopedcss\Pages\Shared\_Layout.cshtml.rz.scp.css
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\scopedcss\bundle\HRMS-FE.styles.css
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\scopedcss\projectbundle\HRMS-FE.bundle.scp.css
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\staticwebassets.build.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\staticwebassets.build.json.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\staticwebassets.development.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.dll
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\refint\HRMS-FE.dll
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.pdb
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\HRMS-FE.genruntimeconfig.cache
+D:\PRN232-project kì\human-management-system-fe\HRMS-FE\obj\Debug\net8.0\ref\HRMS-FE.dll

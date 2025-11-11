@@ -1,7 +1,17 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+
+// Cấu hình HttpClient để gọi API Backend
+builder.Services.AddHttpClient("ApiClient", client =>
+{
+    // Lấy địa chỉ API backend từ log bạn vừa gửi
+    client.BaseAddress = new Uri("https://localhost:7032/");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+// ------------------------------
 
 var app = builder.Build();
 

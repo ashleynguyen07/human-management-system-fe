@@ -8,11 +8,13 @@
     <h1 class="display-3 fw-bold">
         <i class="bi bi-briefcase-fill text-primary"></i> Human Resource Management System
     </h1>
-    <p class="lead">Manage your departments and employees efficiently</p>
+    <p class="lead">Manage your departments, employees, and recruitment requests efficiently</p>
 </div>
 
 <div class="row g-4">
-    <div class="col-md-6">
+
+    @* --- Card 1 (Đã sửa col-md-4) --- *@
+    <div class="col-md-4">
         <div class="card shadow-sm h-100">
             <div class="card-body text-center p-5">
                 <div class="mb-3">
@@ -26,7 +28,9 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+
+    @* --- Card 2 (Đã sửa col-md-4) --- *@
+    <div class="col-md-4">
         <div class="card shadow-sm h-100">
             <div class="card-body text-center p-5">
                 <div class="mb-3">
@@ -40,25 +44,50 @@
             </div>
         </div>
     </div>
+
+    @* --- Card 3 (Mới thêm - Phối hợp UC-14, UC-15) --- *@
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center p-5">
+                <div class="mb-3">
+                    <i class="bi bi-file-earmark-text-fill display-1 text-info"></i>
+                </div>
+                <h2 class="card-title">Recruitment</h2>
+                <p class="card-text">Create new hiring requests, track their status, and view request details.</p>
+                <a href="/RecruitmentRequests/Index" class="btn btn-info btn-lg">
+                    <i class="bi bi-arrow-right-circle"></i> View Requests
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
 
+@* --- Cập nhật Quick Guide --- *@
 <div class="row mt-5">
     <div class="col-md-12">
         <div class="card bg-light">
             <div class="card-body">
                 <h5 class="card-title"><i class="bi bi-info-circle"></i> Quick Guide</h5>
                 <div class="row mt-3">
-                    <div class="col-md-4">
+                    @* --- Sửa thành col-md-3 --- *@
+                    <div class="col-md-3">
                         <h6><i class="bi bi-1-circle text-primary"></i> View Departments</h6>
                         <p class="small">Browse all departments, see employee counts, and department heads.</p>
                     </div>
-                    <div class="col-md-4">
+                    @* --- Sửa thành col-md-3 --- *@
+                    <div class="col-md-3">
                         <h6><i class="bi bi-2-circle text-primary"></i> Manage Departments</h6>
                         <p class="small">Create new departments, update details, and assign department leads.</p>
                     </div>
-                    <div class="col-md-4">
+                    @* --- Sửa thành col-md-3 --- *@
+                    <div class="col-md-3">
                         <h6><i class="bi bi-3-circle text-primary"></i> View Employees</h6>
                         <p class="small">Filter employees by department, search by name or email, and view details.</p>
+                    </div>
+                    @* --- Mới thêm --- *@
+                    <div class="col-md-3">
+                        <h6><i class="bi bi-4-circle text-primary"></i> View Requests</h6>
+                        <p class="small">Track recruitment requests, view their status, and see details (UC-14, UC-15).</p>
                     </div>
                 </div>
             </div>

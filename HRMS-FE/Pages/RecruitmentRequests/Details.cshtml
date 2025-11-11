@@ -1,0 +1,59 @@
+﻿@page "{id:int}"
+@model HRMS_FE.Pages.RecruitmentRequests.DetailsModel
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<h2>@ViewData["Title"] - ID: @Model.Request.Id</h2>
+<hr />
+
+@if (Model.Request != null)
+{
+    <div classcard">
+        <div class="card-header">
+            <h4>@Model.Request.Title</h4>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Position</dt>
+                <dd class="col-sm-9">@Model.Request.Position</dd>
+
+                <dt class="col-sm-3">Department</dt>
+                <dd class="col-sm-9">@Model.Request.DepartmentName</dd>
+
+                <dt class="col-sm-3">Level</dt>
+                <dd class="col-sm-9">@Model.Request.Level</dd>
+
+                <dt class="col-sm-3">Number Required</dt>
+                <dd class="col-sm-9">@Model.Request.NumberOfPositions</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9"><span class="badge bg-info">@Model.Request.Status</span></dd>
+
+                <dt class="col-sm-3">Tracking Status</dt>
+                <dd class="col-sm-9"><span class="badge bg-secondary">@Model.Request.TrackingProgressStatus</span></dd>
+
+                <dt class="col-sm-3">Date Created</dt>
+                <dd class="col-sm-9">@Model.Request.CreatedAt?.ToString("yyyy-MM-dd")</dd>
+            </dl>
+
+            <hr />
+            <h5>Required Skills</h5>
+            <p>@Model.Request.Skills</p>
+
+            <h5>Required Experience</h5>
+            <p>@Model.Request.Experience</p>
+
+        </div>
+        <div class="card-footer">
+            <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+            <a asp-page="./Edit" asp-route-id="@Model.Request.Id" class="btn btn-warning">Edit</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        Request details are not available.
+    </div>
+}
