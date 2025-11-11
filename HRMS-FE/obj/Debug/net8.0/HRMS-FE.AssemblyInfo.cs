@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HRMS-FE")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3f99f8fbf706a1c7e1a49ab231ef011fe4e8d193")]
 [assembly: System.Reflection.AssemblyProductAttribute("HRMS-FE")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HRMS-FE")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
