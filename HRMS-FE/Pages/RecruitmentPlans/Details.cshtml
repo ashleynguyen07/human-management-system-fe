@@ -1,0 +1,173 @@
+@page
+@model HRMS_FE.Pages.RecruitmentPlans.DetailsModel
+@{
+    ViewData["Title"] = "Recruitment Plan Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Recruitment Plan Details</h1>
+                <a href="/RecruitmentPlans" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body" id="detailsContent">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (id) {
+                loadRecruitmentPlanDetails(id);
+            } else {
+                alert('Invalid recruitment plan ID');
+                window.location.href = '/RecruitmentPlans';
+            }
+        });
+
+        function loadRecruitmentPlanDetails(id) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/RecruitmentPlans/' + id,
+                type: 'GET',
+                success: function(data) {
+                    renderDetails(data);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading recruitment plan:', error);
+                    $('#detailsContent').html(
+                        '<div class="alert alert-danger">Error loading recruitment plan. Please try again.</div>'
+                    );
+                }
+            });
+        }
+
+        function renderDetails(data) {
+            const statusBadge = data.status
+                ? `<span class="badge bg-info">${data.status}</span>`
+                : '<span class="badge bg-secondary">Unknown</span>';
+
+            const trackingStatusBadge = getTrackingStatusBadge(data.trackingProgressStatus);
+
+            const createdDate = data.createdAt
+                ? new Date(data.createdAt).toLocaleDateString()
+                : 'N/A';
+
+            const updatedDate = data.updatedAt
+                ? new Date(data.updatedAt).toLocaleDateString()
+                : 'N/A';
+
+            const salaryRange = data.salaryRangeMin && data.salaryRangeMax
+                ? `$${formatNumber(data.salaryRangeMin)} - $${formatNumber(data.salaryRangeMax)}`
+                : 'N/A';
+
+            const html = `
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Title</h6>
+                        <p class="mb-0"><strong>${data.title || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Position</h6>
+                        <p class="mb-0"><strong>${data.position || '-'}</strong></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Level</h6>
+                        <p class="mb-0"><strong>${data.level || '-'}</strong></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Number of Positions</h6>
+                        <p class="mb-0"><strong>${data.numberOfPositions || 0}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Skills</h6>
+                        <p class="mb-0"><strong>${data.skills || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Experience</h6>
+                        <p class="mb-0"><strong>${data.experience || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Job Post Details</h6>
+                        <p class="mb-0"><strong>${data.jobPostDetails || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Salary Range</h6>
+                        <p class="mb-0"><strong>${salaryRange}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Plan Status</h6>
+                        <p class="mb-0">${statusBadge}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Tracking Status</h6>
+                        <p class="mb-0">${trackingStatusBadge}</p>
+                    </div>
+                    <div class="col-md-6"></div>
+                </div>
+
+                <div class="row mb-3 border-top pt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">Created: ${createdDate}</small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">Last Updated: ${updatedDate}</small>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/RecruitmentPlans" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Close
+                    </a>
+                </div>
+            `;
+            $('#detailsContent').html(html);
+        }
+
+        function getTrackingStatusBadge(status) {
+            const statusMap = {
+                'Draft': '<span class="badge bg-secondary">Draft</span>',
+                'Rejected': '<span class="badge bg-danger">Rejected</span>',
+                'Processing': '<span class="badge bg-info">Processing</span>',
+                'Completed': '<span class="badge bg-success">Completed</span>'
+            };
+            return statusMap[status] || '<span class="badge bg-secondary">Unknown</span>';
+        }
+
+        function formatNumber(num) {
+            if (!num) return '0';
+            return num.toLocaleString();
+        }
+    </script>
+}

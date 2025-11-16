@@ -1,0 +1,133 @@
+@page
+@model HRMS_FE.Pages.RecruitmentPlans.CreateModel
+@{
+    ViewData["Title"] = "Create Recruitment Plan";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="h3 mb-4">Create Recruitment Plan</h1>
+
+            <div class="card">
+                <div class="card-body">
+                    <form id="createPlanForm">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" required
+                                placeholder="Enter recruitment plan title">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="position" class="form-label">Position</label>
+                            <input type="text" class="form-control" id="position" name="position"
+                                placeholder="Enter job position">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="level" class="form-label">Level</label>
+                            <input type="text" class="form-control" id="level" name="level"
+                                placeholder="e.g., Junior, Middle, Senior">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="numberOfPositions" class="form-label">Number of Positions</label>
+                            <input type="number" class="form-control" id="numberOfPositions" name="numberOfPositions"
+                                min="0" placeholder="Enter number of positions">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="skills" class="form-label">Skills</label>
+                            <textarea class="form-control" id="skills" name="skills" rows="2"
+                                placeholder="Enter required skills (comma-separated)"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="experience" class="form-label">Experience</label>
+                            <input type="text" class="form-control" id="experience" name="experience"
+                                placeholder="e.g., 5+ years in Java development">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="jobPostDetails" class="form-label">Job Post Details</label>
+                            <textarea class="form-control" id="jobPostDetails" name="jobPostDetails" rows="3"
+                                placeholder="Enter job posting details"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="salaryRangeMin" class="form-label">Salary Range (Min)</label>
+                                    <input type="number" class="form-control" id="salaryRangeMin" name="salaryRangeMin"
+                                        step="0.01" min="0" placeholder="e.g., 50000">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="salaryRangeMax" class="form-label">Salary Range (Max)</label>
+                                    <input type="number" class="form-control" id="salaryRangeMax" name="salaryRangeMax"
+                                        step="0.01" min="0" placeholder="e.g., 80000">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create
+                            </button>
+                            <a href="/RecruitmentPlans" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#createPlanForm').on('submit', function(e) {
+                e.preventDefault();
+                createRecruitmentPlan();
+            });
+        });
+
+        function createRecruitmentPlan() {
+            const formData = {
+                title: $('#title').val(),
+                position: $('#position').val() || null,
+                level: $('#level').val() || null,
+                numberOfPositions: $('#numberOfPositions').val() ? parseInt($('#numberOfPositions').val()) : null,
+                skills: $('#skills').val() || null,
+                experience: $('#experience').val() || null,
+                jobPostDetails: $('#jobPostDetails').val() || null,
+                salaryRangeMin: $('#salaryRangeMin').val() ? parseFloat($('#salaryRangeMin').val()) : null,
+                salaryRangeMax: $('#salaryRangeMax').val() ? parseFloat($('#salaryRangeMax').val()) : null
+            };
+
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/RecruitmentPlans',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    alert('Recruitment plan created successfully!');
+                    window.location.href = '/RecruitmentPlans';
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error creating recruitment plan:', error);
+                    let errorMessage = 'Error creating recruitment plan. Please try again.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    } else if (xhr.responseText) {
+                        errorMessage = xhr.responseText;
+                    }
+                    alert(errorMessage);
+                }
+            });
+        }
+    </script>
+}

@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ttrrang\\Pictures\\AnyDesk\\human-management-system-fe\\HRMS-FE\\HRMS-FE\\HRMS-FE.csproj": {}
+    "C:\\Users\\my.nguyen2\\Documents\\dotnet\\final-project\\human-management-system-fe\\HRMS-FE\\HRMS-FE.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ttrrang\\Pictures\\AnyDesk\\human-management-system-fe\\HRMS-FE\\HRMS-FE\\HRMS-FE.csproj": {
+    "C:\\Users\\my.nguyen2\\Documents\\dotnet\\final-project\\human-management-system-fe\\HRMS-FE\\HRMS-FE.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ttrrang\\Pictures\\AnyDesk\\human-management-system-fe\\HRMS-FE\\HRMS-FE\\HRMS-FE.csproj",
+        "projectUniqueName": "C:\\Users\\my.nguyen2\\Documents\\dotnet\\final-project\\human-management-system-fe\\HRMS-FE\\HRMS-FE.csproj",
         "projectName": "HRMS-FE",
-        "projectPath": "C:\\Users\\ttrrang\\Pictures\\AnyDesk\\human-management-system-fe\\HRMS-FE\\HRMS-FE\\HRMS-FE.csproj",
-        "packagesPath": "C:\\Users\\ttrrang\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ttrrang\\Pictures\\AnyDesk\\human-management-system-fe\\HRMS-FE\\HRMS-FE\\obj\\",
+        "projectPath": "C:\\Users\\my.nguyen2\\Documents\\dotnet\\final-project\\human-management-system-fe\\HRMS-FE\\HRMS-FE.csproj",
+        "packagesPath": "C:\\Users\\my.nguyen2\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\my.nguyen2\\Documents\\dotnet\\final-project\\human-management-system-fe\\HRMS-FE\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\ttrrang\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\my.nguyen2\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -68,7 +68,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.304/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

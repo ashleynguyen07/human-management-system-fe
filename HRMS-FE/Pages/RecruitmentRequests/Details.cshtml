@@ -1,0 +1,135 @@
+@page
+@model HRMS_FE.Pages.RecruitmentRequests.DetailsModel
+@{
+    ViewData["Title"] = "Recruitment Request Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Recruitment Request Details</h1>
+                <a href="/RecruitmentRequests" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body" id="detailsContent">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (id) {
+                loadRecruitmentRequestDetails(id);
+            } else {
+                alert('Invalid recruitment request ID');
+                window.location.href = '/RecruitmentRequests';
+            }
+        });
+
+        function loadRecruitmentRequestDetails(id) {
+            $.ajax({
+                url: '@Model.ApiBaseUrl/api/RequestRecruitments/' + id,
+                type: 'GET',
+                success: function(data) {
+                    renderDetails(data);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading recruitment request:', error);
+                    $('#detailsContent').html(
+                        '<div class="alert alert-danger">Error loading recruitment request. Please try again.</div>'
+                    );
+                }
+            });
+        }
+
+        function renderDetails(data) {
+            const statusBadge = data.status === 'Submit'
+                ? '<span class="badge bg-success">Submitted</span>'
+                : '<span class="badge bg-warning">Draft</span>';
+
+            const trackingStatusBadge = getTrackingStatusBadge(data.trackingProgressStatus);
+
+            const html = `
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Title</h6>
+                        <p class="mb-0"><strong>${data.title || '-'}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Position</h6>
+                        <p class="mb-0"><strong>${data.position || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Level</h6>
+                        <p class="mb-0"><strong>${data.level || '-'}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Number of Positions</h6>
+                        <p class="mb-0"><strong>${data.number || 0}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Skills</h6>
+                        <p class="mb-0"><strong>${data.skills || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h6 class="text-muted">Experience</h6>
+                        <p class="mb-0"><strong>${data.experience || '-'}</strong></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Request Status</h6>
+                        <p class="mb-0">${statusBadge}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Tracking Status</h6>
+                        <p class="mb-0">${trackingStatusBadge}</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/RecruitmentRequests/Edit?id=${data.id}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <a href="/RecruitmentRequests" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Close
+                    </a>
+                </div>
+            `;
+            $('#detailsContent').html(html);
+        }
+
+        function getTrackingStatusBadge(status) {
+            const statusMap = {
+                'Draft': '<span class="badge bg-secondary">Draft</span>',
+                'Rejected': '<span class="badge bg-danger">Rejected</span>',
+                'Processing': '<span class="badge bg-info">Processing</span>',
+                'Completed': '<span class="badge bg-success">Completed</span>'
+            };
+            return statusMap[status] || '<span class="badge bg-secondary">Unknown</span>';
+        }
+    </script>
+}
